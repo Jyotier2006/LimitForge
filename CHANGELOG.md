@@ -5,6 +5,11 @@ this project uses semantic versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Corrected the minimum setuptools version for the package’s license metadata.
+- Documented direct installation from GitHub and added a runnable first example.
+
 ### Planned
 
 - ASGI-native middleware adapter

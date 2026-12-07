@@ -52,66 +52,50 @@ All three execute in **O(1)** state operations per decision. See
 
 ## Installation
 
-### Core, in-memory only
+With Python 3.10 or later, install LimitForge directly from this repository.
+The in-memory backend has no runtime dependencies.
 
 ```bash
-pip install limitforge
+python -m pip install "limitforge @ https://github.com/Jyotier2006/LimitForge/archive/refs/heads/main.zip"
 ```
 
-### Redis support
+For Redis or Django, choose the corresponding extra. Use `[all]` for both.
 
 ```bash
-pip install "limitforge[redis]"
+python -m pip install "limitforge[redis] @ https://github.com/Jyotier2006/LimitForge/archive/refs/heads/main.zip"
+python -m pip install "limitforge[django] @ https://github.com/Jyotier2006/LimitForge/archive/refs/heads/main.zip"
 ```
 
-### Django support
-
-```bash
-pip install "limitforge[django]"
-```
-
-### From the repository before the first PyPI release
-
-```bash
-pip install "git+https://github.com/Jyotier2006/limitforge.git"
-```
+The archive above follows `main`. To pin an application to a specific revision,
+replace `refs/heads/main` in the URL with the full commit SHA.
 
 ## Quick start
 
-### Sliding-window rate limiter
+Allow two requests from the same user per minute. Run this example in Python:
 
 ```python
 from limitforge import RateLimiter, sliding_window
 
 limiter = RateLimiter()
-policy = sliding_window(
-    limit=100,
-    window_seconds=60,
-    namespace="public-api",
-)
+policy = sliding_window(2, 60, namespace="public-api")
 
-result = limiter.check("user:42", policy)
-
-if result.allowed:
-    handle_request()
-else:
-    print(f"Retry after {result.retry_after:.3f} seconds")
+for request in range(1, 4):
+    result = limiter.check("user:42", policy)
+    print(request, result.allowed, result.remaining)
 ```
 
-Each check returns a structured decision:
+With three immediate requests, the first two consume the quota and the third
+is rejected:
 
-```python
-RateLimitResult(
-    allowed=True,
-    limit=100,
-    remaining=99,
-    retry_after=0.0,
-    reset_after=41.732,
-    current=1.0,
-    algorithm=Algorithm.SLIDING_WINDOW,
-    key="user:42",
-)
+```text
+1 True 1
+2 True 0
+3 False 0
 ```
+
+For a rejected request, `result.retry_after` gives the wait in seconds.
+The default backend tracks quota within this process. To share a quota across
+workers, use the [Redis backend](#distributed-redis-backend).
 
 ### Token bucket with weighted requests
 
