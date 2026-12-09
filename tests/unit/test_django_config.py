@@ -68,3 +68,10 @@ def test_lazy_django_import_has_helpful_error_without_extra() -> None:
         _ = integration.RateLimitMiddleware
     with pytest.raises(AttributeError):
         _ = integration.unknown
+
+
+def test_single_method_and_path_are_not_split_into_characters():
+    config = load_config({"EXEMPT_PATHS": "/health/", "RULES": [{"methods": "post"}]})
+    assert config.exempt_paths == ("/health/",)
+    assert config.rules[0].matches("/", "POST")
+    assert not config.rules[0].matches("/", "P")

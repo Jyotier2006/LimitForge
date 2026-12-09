@@ -7,6 +7,8 @@ this project uses semantic versioning.
 
 ### Fixed
 
+- Accept single strings as well as lists for exempt paths and rule methods.
+
 - Use injected backends and clocks even when they evaluate as false.
 
 - Apply the same string and length checks to quota consumption and reset.

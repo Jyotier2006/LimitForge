@@ -60,7 +60,7 @@ def load_config(settings_dict: dict[str, Any] | None) -> DjangoConfig:
         key_prefix=str(backend.get("key_prefix", "limitforge")),
         default_policy=default_policy,
         rules=rules,
-        exempt_paths=tuple(str(path) for path in raw.get("EXEMPT_PATHS", ())),
+        exempt_paths=_values(raw.get("EXEMPT_PATHS", ())),
         fail_open=bool(raw.get("FAIL_OPEN", False)),
         key_function=_import_string(
             str(raw.get("KEY_FUNCTION", "limitforge.django.keys.user_or_ip"))
@@ -71,12 +71,18 @@ def load_config(settings_dict: dict[str, Any] | None) -> DjangoConfig:
     )
 
 
+def _values(value: Any) -> tuple[str, ...]:
+    if isinstance(value, str):
+        return (value,)
+    return tuple(str(item) for item in value)
+
+
 def _parse_rule(index: int, raw: dict[str, Any]) -> DjangoRule:
     name = str(raw.get("name", f"rule-{index}"))
     if not name or ":" in name:
         raise ValueError("rule name must be non-empty and cannot contain ':'")
     pattern = re.compile(str(raw.get("pattern", ".*")))
-    methods = frozenset(str(value).upper() for value in raw.get("methods", ()))
+    methods = frozenset(value.upper() for value in _values(raw.get("methods", ())))
     return DjangoRule(
         name=name,
         pattern=pattern,
