@@ -7,6 +7,8 @@ this project uses semantic versioning.
 
 ### Fixed
 
+- Validate integer quotas and finite window durations at construction.
+
 - Corrected the minimum setuptools version for the package’s license metadata.
 - Documented direct installation from GitHub and added a runnable first example.
 

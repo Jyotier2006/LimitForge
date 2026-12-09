@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from enum import Enum
 
@@ -29,9 +30,9 @@ class RateLimit:
     namespace: str = "default"
 
     def __post_init__(self) -> None:
-        if self.limit <= 0:
+        if isinstance(self.limit, bool) or not isinstance(self.limit, int) or self.limit <= 0:
             raise ValueError("limit must be greater than zero")
-        if self.window_seconds <= 0:
+        if not math.isfinite(self.window_seconds) or self.window_seconds <= 0:
             raise ValueError("window_seconds must be greater than zero")
         if not self.namespace or ":" in self.namespace:
             raise ValueError("namespace must be non-empty and cannot contain ':'")
