@@ -7,6 +7,26 @@ this project uses semantic versioning.
 
 ### Fixed
 
+- Give each Redis benchmark its own expiring keys so previous runs cannot affect results.
+
+- Keep the concurrency example deterministic at window boundaries.
+
+- Clean up only the keys created by each Redis integration test.
+
+- Run synchronous backend checks on a worker thread in async decorators.
+
+- Avoid evaluating user display names when a primary key is available.
+
+- Support configuring a key function directly as a Python callable.
+
+- Accept single strings as well as lists for exempt paths and rule methods.
+
+- Use injected backends and clocks even when they evaluate as false.
+
+- Apply the same string and length checks to quota consumption and reset.
+
+- Validate integer quotas and finite window durations at construction.
+
 - Corrected the minimum setuptools version for the package’s license metadata.
 - Documented direct installation from GitHub and added a runnable first example.
 

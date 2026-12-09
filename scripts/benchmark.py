@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable
+from uuid import uuid4
 
 from limitforge import RateLimiter, fixed_window, sliding_window, token_bucket
 from limitforge.backends import InMemoryBackend, RedisBackend
@@ -164,8 +165,9 @@ def main() -> None:
         ("in-memory", lambda: InMemoryBackend(cleanup_interval=10**12))
     ]
     if args.redis_url:
+        key_prefix = f"limitforge-bench-{uuid4().hex}"
         backend_factories.append(
-            ("redis", lambda: RedisBackend.from_url(args.redis_url, key_prefix="limitforge-bench"))
+            ("redis", lambda: RedisBackend.from_url(args.redis_url, key_prefix=key_prefix))
         )
 
     results = [

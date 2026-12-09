@@ -68,3 +68,27 @@ def test_lazy_django_import_has_helpful_error_without_extra() -> None:
         _ = integration.RateLimitMiddleware
     with pytest.raises(AttributeError):
         _ = integration.unknown
+
+
+def test_single_method_and_path_are_not_split_into_characters():
+    config = load_config({"EXEMPT_PATHS": "/health/", "RULES": [{"methods": "post"}]})
+    assert config.exempt_paths == ("/health/",)
+    assert config.rules[0].matches("/", "POST")
+    assert not config.rules[0].matches("/", "P")
+
+
+def test_custom_identity_function_accepts_a_callable():
+    assert load_config({"KEY_FUNCTION": user_or_ip}).key_function is user_or_ip
+    with pytest.raises(ValueError, match="KEY_FUNCTION"):
+        load_config({"KEY_FUNCTION": "math.pi"})
+
+
+def test_primary_key_lookup_skips_user_display_name():
+    class User:
+        is_authenticated = True
+        pk = 0
+
+        def __str__(self):
+            raise AssertionError("display name should not be loaded")
+
+    assert user_or_ip(SimpleNamespace(user=User())) == "user:0"

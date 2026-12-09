@@ -1,5 +1,6 @@
 import os
 from concurrent.futures import ThreadPoolExecutor
+from uuid import uuid4
 
 import pytest
 
@@ -17,9 +18,13 @@ def redis_backend():
         client.ping()
     except redis.RedisError:
         pytest.skip("Redis is not available")
-    client.flushdb()
-    yield RedisBackend(client, key_prefix="limitforge-test")
-    client.flushdb()
+    prefix = f"limitforge-test-{uuid4().hex}"
+    try:
+        yield RedisBackend(client, key_prefix=prefix)
+    finally:
+        for key in client.scan_iter(match=f"{prefix}:*"):
+            client.delete(key)
+        client.close()
 
 
 def test_redis_fixed_window_is_atomic_under_concurrency(redis_backend) -> None:

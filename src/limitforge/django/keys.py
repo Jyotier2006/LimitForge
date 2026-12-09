@@ -15,7 +15,10 @@ def user_or_ip(request: Any, *, trusted_proxy_depth: int = 0) -> str:
 
     user = getattr(request, "user", None)
     if user is not None and getattr(user, "is_authenticated", False):
-        return f"user:{getattr(user, 'pk', getattr(user, 'id', str(user)))}"
+        identity = getattr(user, "pk", None)
+        if identity is None:
+            identity = getattr(user, "id", None)
+        return f"user:{user if identity is None else identity}"
     return f"ip:{client_ip(request, trusted_proxy_depth=trusted_proxy_depth)}"
 
 

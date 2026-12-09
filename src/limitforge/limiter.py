@@ -33,8 +33,8 @@ class RateLimiter:
     ) -> None:
         if max_key_length <= 0:
             raise ValueError("max_key_length must be greater than zero")
-        self.backend = backend or InMemoryBackend()
-        self.clock = clock or SystemClock()
+        self.backend = InMemoryBackend() if backend is None else backend
+        self.clock = SystemClock() if clock is None else clock
         self.fail_open = fail_open
         self.max_key_length = max_key_length
 
@@ -45,10 +45,7 @@ class RateLimiter:
         policies never share backend state accidentally.
         """
 
-        if not key:
-            raise ValueError("key must be non-empty")
-        if len(key) > self.max_key_length:
-            raise ValueError(f"key cannot exceed {self.max_key_length} characters")
+        self._validate_key(key)
         if isinstance(cost, bool) or not isinstance(cost, int) or cost <= 0:
             raise ValueError("cost must be a positive integer")
         if cost > policy.limit:
@@ -108,7 +105,14 @@ class RateLimiter:
             key=key,
         )
 
+    def _validate_key(self, key: str) -> None:
+        if not isinstance(key, str) or not key:
+            raise ValueError("key must be non-empty")
+        if len(key) > self.max_key_length:
+            raise ValueError(f"key cannot exceed {self.max_key_length} characters")
+
     def reset(self, key: str, policy: RateLimit) -> None:
+        self._validate_key(key)
         self.backend.reset(self.storage_key(key, policy))
 
     @staticmethod
@@ -143,7 +147,7 @@ class RateLimiter:
                     resolved_key = _resolve_key(key, args, kwargs)
                     waited = 0.0
                     while True:
-                        result = self.check(resolved_key, policy, cost=cost)
+                        result = await asyncio.to_thread(self.check, resolved_key, policy, cost=cost)
                         if result.allowed:
                             return await function(*args, **kwargs)
                         if not wait or not _can_wait(result, waited, max_wait_seconds):

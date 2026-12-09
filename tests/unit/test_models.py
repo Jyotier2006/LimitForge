@@ -40,3 +40,9 @@ def test_manual_clock_rejects_negative_advance() -> None:
     clock = ManualClock()
     with pytest.raises(ValueError):
         clock.advance(milliseconds=-1)
+
+
+@pytest.mark.parametrize("limit,window", [(True, 1), (1.5, 1), (1, float("nan")), (1, float("inf"))])
+def test_invalid_policy_numbers_fail_at_construction(limit, window):
+    with pytest.raises(ValueError):
+        RateLimit(limit, window)

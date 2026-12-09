@@ -136,3 +136,38 @@ def test_waiting_decorator_respects_max_wait() -> None:
 
     with pytest.raises(RateLimitExceeded):
         operation()
+
+
+@pytest.mark.parametrize("method", ["check", "reset"])
+@pytest.mark.parametrize("key", ["", "long", b"abc"])
+def test_public_methods_enforce_the_same_key_contract(method, key):
+    limiter = RateLimiter(max_key_length=3)
+    with pytest.raises(ValueError):
+        getattr(limiter, method)(key, fixed_window(2, 1))
+
+
+def test_empty_custom_backend_is_preserved():
+    class CountingBackend(InMemoryBackend):
+        def __len__(self):
+            return self.tracked_keys()
+
+    backend = CountingBackend()
+    RateLimiter(backend).check("customer", fixed_window(2, 10))
+    assert len(backend) == 1
+
+
+def test_async_decorator_runs_backend_outside_the_event_loop():
+    import threading
+
+    main_thread = threading.get_ident()
+
+    class ThreadCheckedBackend(InMemoryBackend):
+        def fixed_window(self, **kwargs):
+            assert threading.get_ident() != main_thread
+            return super().fixed_window(**kwargs)
+
+    @RateLimiter(ThreadCheckedBackend()).decorator(fixed_window(1, 10), key="job")
+    async def run():
+        return 42
+
+    assert asyncio.run(run()) == 42

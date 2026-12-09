@@ -54,21 +54,31 @@ def load_config(settings_dict: dict[str, Any] | None) -> DjangoConfig:
     if proxy_depth < 0:
         raise ValueError("TRUSTED_PROXY_DEPTH cannot be negative")
 
+    key_function = raw.get("KEY_FUNCTION", "limitforge.django.keys.user_or_ip")
+    if isinstance(key_function, str):
+        key_function = _import_string(key_function)
+    if not callable(key_function):
+        raise ValueError("KEY_FUNCTION must be a callable or its import path")
+
     return DjangoConfig(
         backend_type=backend_type,
         redis_url=str(backend.get("url", "redis://localhost:6379/0")),
         key_prefix=str(backend.get("key_prefix", "limitforge")),
         default_policy=default_policy,
         rules=rules,
-        exempt_paths=tuple(str(path) for path in raw.get("EXEMPT_PATHS", ())),
+        exempt_paths=_values(raw.get("EXEMPT_PATHS", ())),
         fail_open=bool(raw.get("FAIL_OPEN", False)),
-        key_function=_import_string(
-            str(raw.get("KEY_FUNCTION", "limitforge.django.keys.user_or_ip"))
-        ),
+        key_function=key_function,
         include_path_in_key=bool(raw.get("INCLUDE_PATH_IN_KEY", True)),
         header_prefix=str(raw.get("HEADER_PREFIX", "X-RateLimit")),
         trusted_proxy_depth=proxy_depth,
     )
+
+
+def _values(value: Any) -> tuple[str, ...]:
+    if isinstance(value, str):
+        return (value,)
+    return tuple(str(item) for item in value)
 
 
 def _parse_rule(index: int, raw: dict[str, Any]) -> DjangoRule:
@@ -76,7 +86,7 @@ def _parse_rule(index: int, raw: dict[str, Any]) -> DjangoRule:
     if not name or ":" in name:
         raise ValueError("rule name must be non-empty and cannot contain ':'")
     pattern = re.compile(str(raw.get("pattern", ".*")))
-    methods = frozenset(str(value).upper() for value in raw.get("methods", ()))
+    methods = frozenset(value.upper() for value in _values(raw.get("methods", ())))
     return DjangoRule(
         name=name,
         pattern=pattern,
