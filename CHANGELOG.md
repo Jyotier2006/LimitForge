@@ -7,6 +7,8 @@ this project uses semantic versioning.
 
 ### Fixed
 
+- Apply the same string and length checks to quota consumption and reset.
+
 - Validate integer quotas and finite window durations at construction.
 
 - Corrected the minimum setuptools version for the package’s license metadata.

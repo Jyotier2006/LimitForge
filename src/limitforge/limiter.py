@@ -45,10 +45,7 @@ class RateLimiter:
         policies never share backend state accidentally.
         """
 
-        if not key:
-            raise ValueError("key must be non-empty")
-        if len(key) > self.max_key_length:
-            raise ValueError(f"key cannot exceed {self.max_key_length} characters")
+        self._validate_key(key)
         if isinstance(cost, bool) or not isinstance(cost, int) or cost <= 0:
             raise ValueError("cost must be a positive integer")
         if cost > policy.limit:
@@ -108,7 +105,14 @@ class RateLimiter:
             key=key,
         )
 
+    def _validate_key(self, key: str) -> None:
+        if not isinstance(key, str) or not key:
+            raise ValueError("key must be non-empty")
+        if len(key) > self.max_key_length:
+            raise ValueError(f"key cannot exceed {self.max_key_length} characters")
+
     def reset(self, key: str, policy: RateLimit) -> None:
+        self._validate_key(key)
         self.backend.reset(self.storage_key(key, policy))
 
     @staticmethod

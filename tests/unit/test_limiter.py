@@ -136,3 +136,11 @@ def test_waiting_decorator_respects_max_wait() -> None:
 
     with pytest.raises(RateLimitExceeded):
         operation()
+
+
+@pytest.mark.parametrize("method", ["check", "reset"])
+@pytest.mark.parametrize("key", ["", "long", b"abc"])
+def test_public_methods_enforce_the_same_key_contract(method, key):
+    limiter = RateLimiter(max_key_length=3)
+    with pytest.raises(ValueError):
+        getattr(limiter, method)(key, fixed_window(2, 1))
