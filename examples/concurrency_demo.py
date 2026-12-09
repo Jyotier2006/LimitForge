@@ -2,9 +2,10 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
-from limitforge import RateLimiter, fixed_window
+from limitforge import ManualClock, RateLimiter, fixed_window
 
-limiter = RateLimiter()
+# Keep all workers in the same window, even when the demo starts near a minute boundary.
+limiter = RateLimiter(clock=ManualClock())
 policy = fixed_window(100, 60, namespace="demo")
 
 with ThreadPoolExecutor(max_workers=40) as pool:

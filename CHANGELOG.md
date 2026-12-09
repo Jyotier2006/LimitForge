@@ -7,6 +7,8 @@ this project uses semantic versioning.
 
 ### Fixed
 
+- Keep the concurrency example deterministic at window boundaries.
+
 - Clean up only the keys created by each Redis integration test.
 
 - Run synchronous backend checks on a worker thread in async decorators.
