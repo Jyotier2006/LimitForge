@@ -144,3 +144,13 @@ def test_public_methods_enforce_the_same_key_contract(method, key):
     limiter = RateLimiter(max_key_length=3)
     with pytest.raises(ValueError):
         getattr(limiter, method)(key, fixed_window(2, 1))
+
+
+def test_empty_custom_backend_is_preserved():
+    class CountingBackend(InMemoryBackend):
+        def __len__(self):
+            return self.tracked_keys()
+
+    backend = CountingBackend()
+    RateLimiter(backend).check("customer", fixed_window(2, 10))
+    assert len(backend) == 1

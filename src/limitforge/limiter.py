@@ -33,8 +33,8 @@ class RateLimiter:
     ) -> None:
         if max_key_length <= 0:
             raise ValueError("max_key_length must be greater than zero")
-        self.backend = backend or InMemoryBackend()
-        self.clock = clock or SystemClock()
+        self.backend = InMemoryBackend() if backend is None else backend
+        self.clock = SystemClock() if clock is None else clock
         self.fail_open = fail_open
         self.max_key_length = max_key_length
 
