@@ -81,3 +81,14 @@ def test_custom_identity_function_accepts_a_callable():
     assert load_config({"KEY_FUNCTION": user_or_ip}).key_function is user_or_ip
     with pytest.raises(ValueError, match="KEY_FUNCTION"):
         load_config({"KEY_FUNCTION": "math.pi"})
+
+
+def test_primary_key_lookup_skips_user_display_name():
+    class User:
+        is_authenticated = True
+        pk = 0
+
+        def __str__(self):
+            raise AssertionError("display name should not be loaded")
+
+    assert user_or_ip(SimpleNamespace(user=User())) == "user:0"

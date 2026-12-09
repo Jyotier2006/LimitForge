@@ -7,6 +7,8 @@ this project uses semantic versioning.
 
 ### Fixed
 
+- Avoid evaluating user display names when a primary key is available.
+
 - Support configuring a key function directly as a Python callable.
 
 - Accept single strings as well as lists for exempt paths and rule methods.
