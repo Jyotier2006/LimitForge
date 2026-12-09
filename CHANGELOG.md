@@ -7,6 +7,8 @@ this project uses semantic versioning.
 
 ### Fixed
 
+- Clean up only the keys created by each Redis integration test.
+
 - Run synchronous backend checks on a worker thread in async decorators.
 
 - Avoid evaluating user display names when a primary key is available.
