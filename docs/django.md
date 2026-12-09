@@ -40,6 +40,8 @@ LIMITFORGE = {
 }
 ```
 
+`KEY_FUNCTION` accepts a callable or its dotted import path.
+
 Rules are evaluated in order. The first matching path regex and method set wins.
 Use a narrow expensive-route rule before a broad API rule.
 

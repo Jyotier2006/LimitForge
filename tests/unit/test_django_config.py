@@ -75,3 +75,9 @@ def test_single_method_and_path_are_not_split_into_characters():
     assert config.exempt_paths == ("/health/",)
     assert config.rules[0].matches("/", "POST")
     assert not config.rules[0].matches("/", "P")
+
+
+def test_custom_identity_function_accepts_a_callable():
+    assert load_config({"KEY_FUNCTION": user_or_ip}).key_function is user_or_ip
+    with pytest.raises(ValueError, match="KEY_FUNCTION"):
+        load_config({"KEY_FUNCTION": "math.pi"})
