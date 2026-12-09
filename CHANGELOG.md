@@ -7,6 +7,8 @@ this project uses semantic versioning.
 
 ### Fixed
 
+- Give each Redis benchmark its own expiring keys so previous runs cannot affect results.
+
 - Keep the concurrency example deterministic at window boundaries.
 
 - Clean up only the keys created by each Redis integration test.
