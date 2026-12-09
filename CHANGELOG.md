@@ -7,6 +7,8 @@ this project uses semantic versioning.
 
 ### Fixed
 
+- Run synchronous backend checks on a worker thread in async decorators.
+
 - Avoid evaluating user display names when a primary key is available.
 
 - Support configuring a key function directly as a Python callable.

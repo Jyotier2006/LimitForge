@@ -147,7 +147,7 @@ class RateLimiter:
                     resolved_key = _resolve_key(key, args, kwargs)
                     waited = 0.0
                     while True:
-                        result = self.check(resolved_key, policy, cost=cost)
+                        result = await asyncio.to_thread(self.check, resolved_key, policy, cost=cost)
                         if result.allowed:
                             return await function(*args, **kwargs)
                         if not wait or not _can_wait(result, waited, max_wait_seconds):

@@ -154,3 +154,20 @@ def test_empty_custom_backend_is_preserved():
     backend = CountingBackend()
     RateLimiter(backend).check("customer", fixed_window(2, 10))
     assert len(backend) == 1
+
+
+def test_async_decorator_runs_backend_outside_the_event_loop():
+    import threading
+
+    main_thread = threading.get_ident()
+
+    class ThreadCheckedBackend(InMemoryBackend):
+        def fixed_window(self, **kwargs):
+            assert threading.get_ident() != main_thread
+            return super().fixed_window(**kwargs)
+
+    @RateLimiter(ThreadCheckedBackend()).decorator(fixed_window(1, 10), key="job")
+    async def run():
+        return 42
+
+    assert asyncio.run(run()) == 42

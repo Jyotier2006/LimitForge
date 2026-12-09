@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import functools
 import inspect
 from collections.abc import Callable
@@ -28,7 +29,8 @@ def rate_limit_view(
 
             @functools.wraps(view)
             async def async_wrapper(request: Any, *args: Any, **kwargs: Any) -> Any:
-                result = limiter.check(key_function(request), policy)
+                key = key_function(request)
+                result = await asyncio.to_thread(limiter.check, key, policy)
                 if not result.allowed:
                     return _rejected(result)
                 response = await view(request, *args, **kwargs)
